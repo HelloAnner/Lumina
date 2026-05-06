@@ -1116,9 +1116,24 @@ export async function apiFetch(input: string | URL | Request, init?: RequestInit
       } else if (method === "PUT" && segments[1] === "reader") {
         result = await setReaderSettings(body);
       } else if (method === "GET" && segments[1] === "share-endpoint") {
-        result = { success: true, data: null };
+        const accountRes = await getAccount() as ApiResponse<any>;
+        if (accountRes.success && accountRes.data) {
+          result = {
+            success: true,
+            data: {
+              host: accountRes.data.share_host ?? "127.0.0.1",
+              port: accountRes.data.share_port ?? 20261,
+            }
+          };
+        } else {
+          result = { success: false, error: accountRes.error ?? "Failed to get share endpoint" };
+        }
       } else if (method === "PUT" && segments[1] === "share-endpoint") {
-        result = { success: true };
+        const reqBody = body as any;
+        result = await updateAccount({
+          share_host: reqBody.host,
+          share_port: reqBody.port,
+        });
       }
     }
     // Scout routes

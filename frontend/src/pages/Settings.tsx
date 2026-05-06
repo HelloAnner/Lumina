@@ -63,13 +63,16 @@ export default function SettingsPage() {
           modelConfigs: modelsRes.data ?? [],
           modelBindings: bindingsRes.data ?? [],
           readerSettings: readerRes.data,
-          shareEndpointConfig: { host: "127.0.0.1", port: 20261 },
+          shareEndpointConfig: {
+            host: (account as any).share_host ?? "127.0.0.1",
+            port: (account as any).share_port ?? 20261,
+          },
           importSources: (importRes.data ?? []).map((source) => ({
             ...source,
             stats: {
-              noteCount: 0,
-              imageCount: 0,
-              viewpointCount: 0,
+              noteCount: (source as any).stats?.note_count ?? 0,
+              imageCount: (source as any).stats?.image_count ?? 0,
+              viewpointCount: (source as any).stats?.viewpoint_count ?? 0,
             },
           })),
         });

@@ -31,11 +31,17 @@ impl Database {
                 aggregate_cron TEXT,
                 archive_retention_days INTEGER DEFAULT 0,
                 auto_archive_after_days INTEGER DEFAULT 0,
+                share_host TEXT DEFAULT '127.0.0.1',
+                share_port INTEGER DEFAULT 20261,
                 deleted_at TEXT,
                 created_at TEXT NOT NULL
             )",
             [],
         )?;
+
+        // 迁移：添加分享端点配置字段
+        let _ = conn.execute("ALTER TABLE users ADD COLUMN share_host TEXT DEFAULT '127.0.0.1'", []);
+        let _ = conn.execute("ALTER TABLE users ADD COLUMN share_port INTEGER DEFAULT 20261", []);
 
         // Books (migrated from PostgreSQL)
         conn.execute(

@@ -26,7 +26,7 @@ pub fn list_import_sources(
         .prepare("SELECT id, user_id, type, name, path, exclude_patterns, last_sync_at, created_at FROM import_sources WHERE user_id = ?1")
         .map_err(|e| e.to_string())?;
 
-    let sources = stmt
+    let mut sources = stmt
         .query_map([&user_id], |row| {
             let patterns_str: String = row.get(5)?;
             Ok(ImportSource {
@@ -38,11 +38,45 @@ pub fn list_import_sources(
                 exclude_patterns: serde_json::from_str(&patterns_str).unwrap_or_default(),
                 last_sync_at: row.get(6).ok(),
                 created_at: row.get(7)?,
+                stats: None,
             })
         })
         .map_err(|e| e.to_string())?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| e.to_string())?;
+
+    // 计算每个导入来源的统计
+    for source in &mut sources {
+        let note_count: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM imported_notes WHERE user_id = ?1 AND source_id = ?2",
+                rusqlite::params![&user_id, &source.id],
+                |row| row.get(0),
+            )
+            .unwrap_or(0);
+
+        let image_count: i64 = conn
+            .query_row(
+                "SELECT COALESCE(SUM(LENGTH(image_keys) - LENGTH(REPLACE(image_keys, ',', '')) + 1), 0) FROM imported_notes WHERE user_id = ?1 AND source_id = ?2",
+                rusqlite::params![&user_id, &source.id],
+                |row| row.get(0),
+            )
+            .unwrap_or(0);
+
+        let viewpoint_count: i64 = conn
+            .query_row(
+                "SELECT COUNT(DISTINCT viewpoint_id) FROM note_viewpoint_links WHERE note_id IN (SELECT id FROM imported_notes WHERE user_id = ?1 AND source_id = ?2)",
+                rusqlite::params![&user_id, &source.id],
+                |row| row.get(0),
+            )
+            .unwrap_or(0);
+
+        source.stats = Some(crate::models::ImportSourceStats {
+            note_count,
+            image_count,
+            viewpoint_count,
+        });
+    }
 
     Ok(ApiResponse::ok(sources))
 }
@@ -72,6 +106,11 @@ pub fn create_import_source(
         exclude_patterns: request.exclude_patterns,
         last_sync_at: None,
         created_at: now,
+        stats: Some(crate::models::ImportSourceStats {
+            note_count: 0,
+            image_count: 0,
+            viewpoint_count: 0,
+        }),
     }))
 }
 

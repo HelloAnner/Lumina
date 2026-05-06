@@ -667,6 +667,13 @@ pub struct ShareLink {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ImportSourceStats {
+    pub note_count: i64,
+    pub image_count: i64,
+    pub viewpoint_count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportSource {
     pub id: String,
     pub user_id: String,
@@ -677,6 +684,8 @@ pub struct ImportSource {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_sync_at: Option<String>,
     pub created_at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stats: Option<ImportSourceStats>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
