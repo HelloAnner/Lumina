@@ -778,6 +778,8 @@ export interface ScoutSource {
   lastError?: string
   totalFetched: number
   totalPatches: number
+  articleCount?: number
+  lastArticleAt?: string
   createdAt: string
 }
 

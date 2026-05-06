@@ -55,8 +55,8 @@ export default function KnowledgePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground animate-pulse">Loading knowledge...</div>
+      <div className="min-h-screen flex items-center justify-center bg-base">
+        <div className="text-muted animate-pulse">Loading knowledge...</div>
       </div>
     );
   }
@@ -66,7 +66,7 @@ export default function KnowledgePage() {
   const selected = data.viewpoints.find((v) => v.id === data.selection.viewpointId);
 
   return (
-    <div className="h-screen bg-background">
+    <div className="h-screen bg-base">
       <KnowledgeClient
         initialViewpoints={data.viewpoints}
         initialSelection={data.selection}

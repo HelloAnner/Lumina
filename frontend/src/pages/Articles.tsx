@@ -31,7 +31,9 @@ export default function ArticlesPage() {
             endpoint: s.endpoint,
             protocol: s.protocol,
             status: s.status,
-            articleCount: 0,
+            articleCount: s.articleCount ?? 0,
+            lastFetchedAt: s.lastFetchedAt,
+            lastArticleAt: s.lastArticleAt,
           })
         );
         setData({
@@ -49,8 +51,8 @@ export default function ArticlesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground animate-pulse">Loading articles...</div>
+      <div className="min-h-screen flex items-center justify-center bg-base">
+        <div className="text-muted animate-pulse">Loading articles...</div>
       </div>
     );
   }
@@ -58,7 +60,7 @@ export default function ArticlesPage() {
   if (!data) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-base">
       <ArticlesClient
         initialFolders={data.folders}
         initialArticles={data.articles}

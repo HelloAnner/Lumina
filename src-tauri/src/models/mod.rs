@@ -426,6 +426,10 @@ pub struct ScoutSource {
     pub last_error: Option<String>,
     pub total_fetched: i64,
     pub total_patches: i64,
+    #[serde(default)]
+    pub article_count: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_article_at: Option<String>,
     pub created_at: String,
 }
 

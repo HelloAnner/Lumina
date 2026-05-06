@@ -50,8 +50,8 @@ export default function ScoutPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground animate-pulse">Loading scout...</div>
+      <div className="min-h-screen flex items-center justify-center bg-base">
+        <div className="text-muted animate-pulse">Loading scout...</div>
       </div>
     );
   }
@@ -59,7 +59,7 @@ export default function ScoutPage() {
   if (!data) return null;
 
   return (
-    <div className="h-screen bg-background">
+    <div className="h-screen bg-base">
       <ScoutClient
         initialTasks={data.tasks}
         initialPatches={data.patches}

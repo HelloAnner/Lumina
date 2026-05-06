@@ -4,8 +4,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Sidebar } from "@/components/layout/sidebar";
 
 // Pages
-import LoginPage from "./pages/Login";
-import RegisterPage from "./pages/Register";
 import LibraryPage from "./pages/Library";
 import UploadBookPage from "./pages/UploadBook";
 import ReaderPage from "./pages/Reader";
@@ -22,10 +20,6 @@ function App() {
     <ThemeProvider>
       <Routes>
         <Route path="/" element={<Navigate to="/library" replace />} />
-        <Route path="/login" element={<Navigate to="/library" replace />} />
-        <Route path="/register" element={<Navigate to="/library" replace />} />
-        <Route path="/auth/login" element={<LoginPage />} />
-        <Route path="/auth/register" element={<RegisterPage />} />
         <Route path="/library" element={<AppShell><LibraryPage /></AppShell>} />
         <Route path="/library/upload" element={<AppShell><UploadBookPage /></AppShell>} />
         <Route path="/reader/:bookId" element={<AppShell><ReaderPage /></AppShell>} />

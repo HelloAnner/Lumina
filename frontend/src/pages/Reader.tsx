@@ -97,17 +97,17 @@ export default function ReaderPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground animate-pulse">Loading book...</div>
+      <div className="min-h-screen flex items-center justify-center bg-base">
+        <div className="text-muted animate-pulse">Loading book...</div>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-base">
         <div className="text-center space-y-4">
-          <p className="text-muted-foreground">{error || "Book not found"}</p>
+          <p className="text-muted">{error || "Book not found"}</p>
           <button
             onClick={() => navigate("/library")}
             className="text-sm text-primary hover:underline"

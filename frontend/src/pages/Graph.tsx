@@ -26,8 +26,8 @@ export default function GraphPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground animate-pulse">Loading graph...</div>
+      <div className="min-h-screen flex items-center justify-center bg-base">
+        <div className="text-muted animate-pulse">Loading graph...</div>
       </div>
     );
   }
@@ -35,7 +35,7 @@ export default function GraphPage() {
   if (!data) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-base">
       <GraphClient nodes={data.nodes} links={data.links} />
     </div>
   );

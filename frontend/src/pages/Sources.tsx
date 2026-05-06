@@ -41,8 +41,8 @@ export default function SourcesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground animate-pulse">Loading sources...</div>
+      <div className="min-h-screen flex items-center justify-center bg-base">
+        <div className="text-muted animate-pulse">Loading sources...</div>
       </div>
     );
   }
@@ -50,7 +50,7 @@ export default function SourcesPage() {
   if (!data) return null;
 
   return (
-    <div className="h-screen bg-background">
+    <div className="h-screen bg-base">
       <SourcesClient
         initialSources={data.sources}
         initialChannels={data.channels}

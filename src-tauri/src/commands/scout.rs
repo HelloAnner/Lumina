@@ -72,7 +72,7 @@ pub fn list_sources(
         .prepare("SELECT id, user_id, name, channel_id, protocol, endpoint, param_values, status, include_keywords, exclude_keywords, language, last_fetched_at, last_error, total_fetched, total_patches, created_at FROM scout_sources WHERE user_id = ?1")
         .map_err(|e| e.to_string())?;
 
-    let sources = stmt
+    let mut sources = stmt
         .query_map([&user_id], |row| {
             let param_values_str: String = row.get(6)?;
             let include_str: String = row.get(8)?;
@@ -93,12 +93,33 @@ pub fn list_sources(
                 last_error: row.get(12).ok(),
                 total_fetched: row.get(13)?,
                 total_patches: row.get(14)?,
+                article_count: 0,
+                last_article_at: None,
                 created_at: row.get(15)?,
             })
         })
         .map_err(|e| e.to_string())?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| e.to_string())?;
+
+    // 计算每个来源的文章统计
+    let mut stats_stmt = conn
+        .prepare("SELECT source_id, COUNT(*) as cnt, MAX(last_read_at) as last_at FROM scout_articles WHERE user_id = ?1 AND archived = 0 GROUP BY source_id")
+        .map_err(|e| e.to_string())?;
+    let stats = stats_stmt
+        .query_map([&user_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, Option<String>>(2)?))
+        })
+        .map_err(|e| e.to_string())?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+
+    for source in &mut sources {
+        if let Some((_, cnt, last_at)) = stats.iter().find(|(id, _, _)| id == &source.id) {
+            source.article_count = *cnt;
+            source.last_article_at = last_at.clone();
+        }
+    }
 
     Ok(ApiResponse::ok(sources))
 }
@@ -151,6 +172,8 @@ pub fn create_source(
         last_error: None,
         total_fetched: 0,
         total_patches: 0,
+        article_count: 0,
+        last_article_at: None,
         created_at: now,
     }))
 }

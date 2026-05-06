@@ -31,3 +31,4 @@ src-tauri/target
 frontend/dist
 frontend/node_modules
 **/.DS_Store
+.playwright-mcp/

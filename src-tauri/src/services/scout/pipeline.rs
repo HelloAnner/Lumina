@@ -186,6 +186,8 @@ fn load_sources(db: &Arc<Database>, user_id: &str, source_ids: &[String]) -> Res
             last_error: row.get(12).ok(),
             total_fetched: row.get::<_, i64>(13).unwrap_or(0),
             total_patches: row.get::<_, i64>(14).unwrap_or(0),
+            article_count: 0,
+            last_article_at: None,
             created_at: row.get(15)?,
         })
     })

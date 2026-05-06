@@ -53,8 +53,8 @@ export default function PublishPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-muted-foreground animate-pulse">Loading publish...</div>
+      <div className="min-h-screen flex items-center justify-center bg-base">
+        <div className="text-muted animate-pulse">Loading publish...</div>
       </div>
     );
   }
@@ -62,7 +62,7 @@ export default function PublishPage() {
   if (!data) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-base">
       <PublishClient
         targets={data.targets}
         tasks={data.tasks}
