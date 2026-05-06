@@ -1,32 +1,33 @@
-COMPOSE_PROJECT_NAME=lumina
-PORT?=20261
+.PHONY: help dev build test clean e2e
 
-.PHONY: prepare-data dev start stop logs build ps down
+help: ## Show this help message
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-build:
-	docker compose -p $(COMPOSE_PROJECT_NAME) build
+dev: ## Start Tauri development server with hot reload
+	@echo "Starting Lumina desktop app in development mode..."
+	cd frontend && npm install && cd ../src-tauri && npx tauri dev
 
-prepare-data:
-	mkdir -p data/app data/postgres data/redis data/minio data/minio-config
-	@if [ -d .lumina-data ] && [ ! -f data/app/lumina.json ]; then cp -R .lumina-data/* data/app/ 2>/dev/null || true; fi
+build: ## Build the Tauri application for production
+	@echo "Building Lumina desktop app..."
+	cd frontend && npm install && npm run build && cd ../src-tauri && npx tauri build
 
-dev: prepare-data
-	docker compose -p $(COMPOSE_PROJECT_NAME) up -d lumina-postgres lumina-redis lumina-minio
-	@echo "Lumina dev server is starting at http://localhost:$(PORT)"
-	PORT=$(PORT) npx tsx scripts/dev.ts
+test: ## Run tests
+	cd src-tauri && cargo test
+	cd frontend && npm test
 
-start: prepare-data
-	PORT=$(PORT) docker compose -p $(COMPOSE_PROJECT_NAME) up -d --build
-	@echo "Lumina is running at http://localhost:$(PORT)"
+e2e: ## Run end-to-end desktop tests in Docker
+	@echo "Building E2E Docker image..."
+	docker build -t lumina-e2e -f e2e/Dockerfile e2e/
+	@echo "Running E2E tests..."
+	mkdir -p e2e/report/screenshots
+	docker run --rm \
+		-v "$(PWD):/app" \
+		-v "$(PWD)/e2e/report:/report" \
+		-e REPORT_DIR=/report \
+		-e E2E_SCREENSHOT_DIR=/report/screenshots \
+		lumina-e2e
+	@echo "E2E report: e2e/report/index.html"
 
-stop:
-	docker compose -p $(COMPOSE_PROJECT_NAME) stop
-
-down:
-	docker compose -p $(COMPOSE_PROJECT_NAME) down
-
-logs:
-	docker compose -p $(COMPOSE_PROJECT_NAME) logs -f
-
-ps:
-	docker compose -p $(COMPOSE_PROJECT_NAME) ps
+clean: ## Clean build artifacts
+	cd src-tauri && cargo clean
+	rm -rf frontend/dist frontend/node_modules

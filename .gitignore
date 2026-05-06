@@ -26,3 +26,8 @@ data/
 **/*.png
 !docs/lumina-hero.png
 e2e/output/
+e2e/report/
+src-tauri/target
+frontend/dist
+frontend/node_modules
+**/.DS_Store

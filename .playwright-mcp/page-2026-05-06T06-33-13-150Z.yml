@@ -1,0 +1,15 @@
+- generic [ref=e4]:
+  - generic [ref=e5]:
+    - heading "Lumina" [level=1] [ref=e6]
+    - paragraph [ref=e7]: Sign in to your workspace
+  - generic [ref=e8]:
+    - generic [ref=e9]:
+      - text: Email
+      - textbox "you@example.com" [ref=e10]
+    - generic [ref=e11]:
+      - text: Password
+      - textbox "••••••••" [ref=e12]
+    - button "Sign in" [ref=e13] [cursor=pointer]
+  - generic [ref=e14]:
+    - text: Don't have an account?
+    - button "Sign up" [ref=e15] [cursor=pointer]

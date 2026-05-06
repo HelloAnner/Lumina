@@ -1,0 +1,98 @@
+[package]
+name = "lumina"
+version = "0.1.0"
+description = "Lumina - A serene knowledge workspace"
+authors = ["Lumina Team"]
+edition = "2021"
+rust-version = "1.78"
+default-run = "lumina"
+
+[lib]
+name = "lumina_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "lumina"
+path = "src/main.rs"
+
+[[bin]]
+name = "migrate"
+path = "src/bin/migrate.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api"] }
+tauri-plugin-shell = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-http = "2"
+tauri-plugin-notification = "2"
+
+# SQLite
+rusqlite = { version = "0.32", features = ["bundled", "chrono", "uuid", "serde_json"] }
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Auth
+jsonwebtoken = "9"
+bcrypt = "0.16"
+
+# HTTP client for AI APIs
+reqwest = { version = "0.12", features = ["json"] }
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# UUID
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# Error handling
+thiserror = "1"
+anyhow = "1"
+
+# Regex
+regex = "1"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# File watching for cache invalidation
+notify = "6"
+
+# PDF processing (for metadata extraction)
+# lopdf = "0.34"
+
+# RSS parsing for Scout
+rss = "2"
+quick-xml = "0.36"
+
+# HTML parsing
+scraper = "0.19"
+
+# Base64
+base64 = "0.22"
+
+# Hashing
+sha2 = "0.10"
+hex = "0.4"
+
+# Markdown
+pulldown-cmark = "0.12"
+
+# Directories
+dirs = "5"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
